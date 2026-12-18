@@ -28,7 +28,7 @@ Of 80 candidate possessions, 22 had at least two seconds of continuous tracking 
 
 Every 0.1 seconds, the [two-stage rush-out decision model (RDM)](src/decision.py) assesses the scene and selects an action.
 
-![One frame from tracking inputs to keeper movement.](figures/goalkeeper_model.svg)
+[View the model diagram for a single frame](figures/goalkeeper_model.svg)
 
 **1. Input**
 
@@ -68,7 +68,9 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 | Pre-shot positions within 2 m | Reference | 9/11 |
 | Mean pre-shot xG | 10.51% | 9.89% |
 
-[Watch Phase 420 at half speed (MP4)](figures/phase_420.mp4) · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position.
+![Phase 420 at half speed. The recorded keeper follows the blue path and the simulated keeper follows the purple path.](figures/phase_420.gif)
+
+**Phase 420** · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position. [Watch the full-resolution replay (MP4)](figures/phase_420.mp4)
 
 ## 4. Conclusion
 
