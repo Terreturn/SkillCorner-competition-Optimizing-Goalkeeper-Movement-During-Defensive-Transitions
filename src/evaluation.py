@@ -219,6 +219,15 @@ def aggregate(pairs, primary):
     for key in ["fde_m"]+[f"error_{h*100}ms_m" for h in HORIZONS]:
         vals = [c[key] for c in clips if c.get(key) is not None]
         stats[key],stats[key+"_n"] = mean(vals),len(vals)
+    # The action at T-2 scores the current scene and moves the keeper to T-1.
+    shots = [(c, rs[-1]) for c, rs in pairs if c["shot_evaluated"]]
+    gaps = [c["fde_m"] for c, _ in shots]
+    scored = [r for _, r in shots if r.get("recorded_xg") is not None]
+    stats.update(shot_median_error_m=float(np.median(gaps)) if gaps else None,
+                 shot_within_2m=sum(g <= 2 for g in gaps), shot_xg_n=len(scored),
+                 shot_actual_xg=mean([r["recorded_xg"] for r in scored]),
+                 shot_sim_xg=mean([r["xg"] for r in scored]),
+                 shot_xg_lower=sum(r["xg"] < r["recorded_xg"] for r in scored))
     for field in ("depth","speed","bisector","outside"):
         valid = [c for c in clips if c.get("sim_"+field) is not None and c.get("actual_"+field) is not None]
         stats["shot_"+field+"_n"] = len(valid)
@@ -236,25 +245,17 @@ def evaluate_match(match, models):
     return pairs
 
 
-def print_readme_results(pairs):
-    """Summarize complete transitions using their last positions and last action scores."""
-    complete = [(c, rows) for c, rows in pairs if c["finished"]]
-    shots = [(c, rows) for c, rows in complete if c["shot_evaluated"]]
-    # The last action at T-2 scores the current scene and moves the keeper to T-1.
-    scored = [rows[-1] for _, rows in shots if rows[-1].get("recorded_xg") is not None]
-    if complete:
-        actual, sim = (sum(c[key] for c, _ in complete) for key in ("actual_path_m", "sim_path_m"))
-        n = len(complete)
-        print(f"Distance (recorded vs simulated, {n} transitions) · {actual:.2f} vs {sim:.2f} m total · "
-              f"{actual/n:.2f} vs {sim/n:.2f} m per transition")
-    if shots:
-        gaps = [c["fde_m"] for c, _ in shots]
-        print(f"Pre-shot position · median error {np.median(gaps):.2f} m · "
-              f"{sum(g <= 2 for g in gaps)}/{len(gaps)} within 2 m")
-    if scored:
-        actual, sim = (mean([r[key] for r in scored]) for key in ("recorded_xg", "xg"))
-        lower = sum(r["xg"] < r["recorded_xg"] for r in scored)
-        print(f"Mean pre-shot xG · {actual:.2%} vs {sim:.2%} · lower in {lower}/{len(scored)}")
+def results_table(stats):
+    """Format the five README rows from either saved or recomputed results."""
+    n = stats["possessions"]
+    actual, sim = stats["actual_path_m"], stats["sim_path_m"]
+    return f"""| Metric | Recorded GK | Simulated GK |
+|:---|---:|---:|
+| Total distance | {actual:.2f} m | {sim:.2f} m |
+| Mean distance per transition | {actual/n:.2f} m | {sim/n:.2f} m |
+| Median pre-shot position error | Reference | {stats['shot_median_error_m']:.2f} m |
+| Pre-shot positions within 2 m | Reference | {stats['shot_within_2m']}/{stats['shot_evaluated']} |
+| Mean pre-shot xG | {stats['shot_actual_xg']:.2%} | {stats['shot_sim_xg']:.2%} |"""
 
 
 def evaluate_matches(match_ids):
@@ -270,7 +271,7 @@ def evaluate_matches(match_ids):
         candidates.update((mid, r["possession_id"]) for r in match.inventory)
         current = evaluate_match(match, models)
         primary = [(c, rs) for c, rs in current if c["primary_2s"]]
-        check(primary and all(c["executed"] for c, _ in primary), f"Unscored primary sample in {mid}")
+        check(primary and all(c["finished"] for c, _ in primary), f"Incomplete transition in {mid}")
         stats = aggregate(primary, primary=True)
         matches[str(mid)] = {k: stats[k] for k in ("possessions", "ade_m", "baseline_m")}
         pairs.extend(current)
@@ -278,13 +279,12 @@ def evaluate_matches(match_ids):
         del match
 
     primary = [(c, rs) for c, rs in pairs if c["primary_2s"]]
-    print_readme_results(primary)
     return dict(matches=matches, candidates=len(candidates), selection=dict(selection),
                 primary=aggregate(primary, primary=True), extended=aggregate(pairs, primary=False))
 
 
 def verify_results(result, reference):
-    """Check published counts exactly and distances to within one micrometre."""
+    """Check counts exactly, distances to 1e-6 m and xG probabilities to 1e-8."""
     check(result["candidates"] == reference["candidates"], "Candidate possession count changed")
     check(result["matches"].keys() == reference["matches"].keys(), "Unexpected matches")
     check(result["selection"] == reference["selection"], f"Unexpected sample split {result['selection']}")
@@ -292,7 +292,8 @@ def verify_results(result, reference):
     def compare(name, actual, expected):
         for key, target in expected.items():
             value = actual[key]
-            ok = abs(value - target) <= 1e-6 if key.endswith("_m") else value == target
+            tolerance = 1e-6 if key.endswith("_m") else 1e-8 if key.endswith("_xg") else 0
+            ok = value is not None and abs(value - target) <= tolerance
             check(ok, f"{name}.{key} was {value}, expected {target}")
 
     for mid, expected in reference["matches"].items():

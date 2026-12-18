@@ -70,7 +70,7 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 
 ![Full-pitch replay of Phase 420 at half speed. At the right goal, the solid blue line tracks the recorded keeper and the dashed purple line tracks the simulated keeper.](figures/phase_420.gif)
 
-**Phase 420** · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position.
+**Phase 420** · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position. Neither keeper has a pre-shot xG score for this play.
 
 ## 4. Conclusion
 
@@ -95,8 +95,9 @@ python -m jupyter lab submission.ipynb
 
 Set the switches in the first code cell, restart the kernel and run all cells in order.
 
-- **Demo.** Both switches default to `False`. Replay two training examples and view saved evaluation results.
-- **Reproduce the table.** Set `RUN_FULL_EVALUATION = True`. The notebook prints the [table metrics](src/evaluation.py) and checks the trajectory results.
+- **Demo.** Leave both switches at `False` for two training examples and the saved results table.
+- **Reproduce the table.** Set `RUN_FULL_EVALUATION = True` to replay four matches and verify [all five rows](src/evaluation.py) against saved results.
+- **Rebuild the GIF.** Run `python -m src.phase_420` from the repository root. The [renderer](src/phase_420.py) writes `outputs/phase_420.gif`.
 - **Optional training.** Set `TRAIN_MODELS = True` to [fit the components](src/training.py) on 16 development matches. Training writes to `outputs/`. Evaluation uses the [included models](models/).
 
 ## Data and license
