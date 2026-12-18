@@ -85,8 +85,8 @@ Analysts can reuse [clip selection](src/data.py), [simulation](src/simulation.py
 Use Python 3.13.5 and an internet connection. On macOS or Linux, run
 
 ```bash
-git clone https://github.com/Terreturn/SkillCorner-competition.git
-cd SkillCorner-competition
+git clone https://github.com/Terreturn/SkillCorner-competition-Optimizing-Goalkeeper-Movement-During-Defensive-Transitions.git
+cd SkillCorner-competition-Optimizing-Goalkeeper-Movement-During-Defensive-Transitions
 python3.13 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
