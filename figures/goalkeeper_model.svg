@@ -1,59 +1,103 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="438" viewBox="0 0 1200 438" role="img" aria-labelledby="title description">
-  <title id="title">Goalkeeper movement during one 0.1-second step</title>
-  <desc id="description">The model combines tracking observations with the simulated goalkeeper state, assesses defensive cover and interception times, then chooses to intercept, reposition or brake. The updated keeper state feeds the next decision.</desc>
-  <style>
-    text { font-family: Arial, Helvetica, sans-serif; fill: #173448 }
-    .stage { font-size: 18px; font-weight: bold; letter-spacing: 1.5px; fill: #126a60 }
-    .heading { font-size: 24px; font-weight: bold }
-    .body { font-size: 20px }
-    .flow { fill: none; stroke: #527080; stroke-width: 2.6; stroke-linejoin: round }
-  </style>
-  <rect width="1200" height="438" rx="14" fill="white"/>
-  <g class="stage">
-    <text x="25" y="40">01   OBSERVE</text>
-    <text x="300" y="40">02   ASSESS</text>
-    <text x="643" y="40">03   CHOOSE</text>
-    <text x="951" y="40">04   MOVE</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1720" height="568" viewBox="0 0 1720 568" role="img" aria-labelledby="title desc">
+  <title id="title">One goalkeeper decision over 0.1 seconds</title>
+  <desc id="desc">Read from left to right. A loose ball triggers a race assessment. Full defensive cover or a rejected interception leads to Wait. An approved plan leads to Go. With an incomplete decision, the keeper inherits a valid Wait or brakes. One safe action determines the next position and velocity. Expected goals are diagnostic only.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#425c70"/>
+    </marker>
+    <style>
+      text { font: 25px Arial, Helvetica, sans-serif; text-anchor: middle; fill: #18354b }
+      .stage { font-size: 22px; font-weight: bold; letter-spacing: 1.6px; fill: #4c6476 }
+      .name { font-size: 29px; font-weight: bold }
+      .label { font-size: 22px; fill: #304d62 }
+      .white { fill: white }
+      .flow { fill: none; stroke: #425c70; stroke-width: 3; stroke-linejoin: round; marker-end: url(#arrow) }
+      .decision { fill: #fff7df; stroke: #c79120; stroke-width: 2.5 }
+    </style>
+  </defs>
+  <rect width="1720" height="568" fill="#fff"/>
+  <g class="headings">
+    <text x="129" y="40" class="stage">01  INPUT</text>
+    <text x="412" y="40" class="stage">02  SCENE</text>
+    <text x="858" y="40" class="stage">03  DECISION</text>
+    <text x="1295" y="40" class="stage">04  ACTION</text>
+    <text x="1590" y="40" class="stage">05  OUTPUT</text>
+    <path d="M22 59H236M279 59H542M589 59H1127M1178 59H1412M1485 59H1697" stroke="#ccdbe3" stroke-width="3"/>
   </g>
-  <path d="M25 58H1175" stroke="#d4e1e5" stroke-width="2"/>
-  <g fill="#f1f6f8" stroke="#c7d9de" stroke-width="1.5">
-    <rect x="25" y="121" width="232" height="179" rx="12"/>
-    <rect x="300" y="121" width="282" height="179" rx="12"/>
-    <rect x="951" y="121" width="224" height="179" rx="12"/>
+
+  <!-- One frame enters the scene assessment. -->
+  <rect x="22" y="206" width="214" height="188" rx="14" fill="#16394f"/>
+  <text class="name white" x="129" y="249">Frame t</text>
+  <path d="M46 267H212" stroke="#7994a6" stroke-width="1.5"/>
+  <text class="white" x="129" y="302" style="font-size:22px">Tracking + events</text>
+  <text class="white" x="129" y="337">Keeper state</text>
+  <text class="white" x="129" y="372">Prior intent</text>
+  <path class="flow" d="M236 300H296"/>
+  <path class="decision" d="M412 222L525 300 412 378 299 300Z"/>
+  <text x="412" y="293">Play</text>
+  <text x="412" y="322">status?</text>
+
+  <!-- A contestable ball is the only route to an interception. -->
+  <path class="flow" d="M412 222V152H586"/>
+  <text class="label" x="497" y="136">Loose ball</text>
+  <rect x="589" y="98" width="209" height="108" rx="10" fill="#edf4fc" stroke="#7192b4" stroke-width="2.5"/>
+  <text x="693" y="129">M0 forecast</text>
+  <text x="693" y="159">TTA-Quantile</text>
+  <text x="693" y="189" class="label">5 × 3 scenarios</text>
+  <path class="flow" d="M798 152H913"/>
+  <text class="label" x="856" y="111">Partial or</text>
+  <text class="label" x="856" y="137">no cover</text>
+  <path class="decision" d="M1021 77L1126 152 1021 227 916 152Z"/>
+  <text x="1021" y="145">MPC plan</text>
+  <text x="1021" y="174">approved?</text>
+  <path class="flow" d="M1126 152H1175"/>
+  <text class="label" x="1151" y="136">Yes</text>
+
+  <!-- Wait collects all confirmed non-interception decisions. -->
+  <path class="flow" d="M525 300H1175"/>
+  <text class="label" x="609" y="259">Attacker</text>
+  <text class="label" x="609" y="286">in control</text>
+  <path class="flow" d="M693 206V293"/>
+  <text class="label" x="762" y="249">Full cover</text>
+  <path class="flow" d="M1021 227V293"/>
+  <text class="label" x="1049" y="266">No</text>
+  <g fill="#425c70">
+    <circle cx="693" cy="300" r="5"/>
+    <circle cx="1021" cy="300" r="5"/>
+    <circle cx="856" cy="300" r="5"/>
   </g>
-  <g text-anchor="middle">
-    <g class="heading">
-      <text x="141" y="160">Current play</text>
-      <text x="441" y="160">Race to the ball</text>
-      <text x="1063" y="160">Next 0.1 s</text>
-    </g>
-    <g class="body">
-      <text x="141" y="202">Ball and outfield</text>
-      <text x="141" y="230">player tracking</text>
-      <text x="141" y="269">+ keeper state</text>
-      <text x="441" y="202">5 ball paths</text>
-      <text x="441" y="230">× 3 motion scenarios</text>
-      <text x="441" y="269">Cover and arrival times</text>
-      <text x="1063" y="202">Apply one action</text>
-      <text x="1063" y="230">within speed and</text>
-      <text x="1063" y="258">acceleration limits</text>
-    </g>
-  </g>
-  <rect x="643" y="78" width="247" height="80" rx="12" fill="#e6effe"/>
-  <rect x="643" y="171" width="247" height="80" rx="12" fill="#def4ec"/>
-  <rect x="643" y="264" width="247" height="80" rx="12" fill="#fff0df"/>
-  <g text-anchor="middle">
-    <text x="766" y="109" class="heading" style="fill:#194e99">Go</text>
-    <text x="766" y="137" class="body">Intercept the ball</text>
-    <text x="766" y="202" class="heading" style="fill:#006454">Wait</text>
-    <text x="766" y="230" class="body">Adjust depth and angle</text>
-    <text x="766" y="295" class="heading" style="fill:#9b4817">Brake</text>
-    <text x="766" y="323" class="body">Slow down safely</text>
-  </g>
-  <path class="flow" d="M257 211H290 M582 211H633 M613 211V118H633 M613 211V304H633 M890 118H920V304H890 M890 211H941"/>
-  <path fill="#527080" d="M287 204l12 7-12 7z M630 111l12 7-12 7z M630 204l12 7-12 7z M630 297l12 7-12 7z M938 204l12 7-12 7z"/>
-  <path d="M1063 300V379Q1063 393 1049 393H155Q141 393 141 379V311" fill="none" stroke="#12786b" stroke-width="3"/>
-  <path fill="#12786b" d="M134 314l7-13 7 13z"/>
-  <rect x="361" y="371" width="482" height="42" fill="white"/>
-  <text x="602" y="400" text-anchor="middle" class="body" style="fill:#126a60;font-weight:bold">Feed back simulated position and velocity</text>
+
+  <!-- Missing evidence and unresolved decisions use the same memory check. -->
+  <path class="flow" d="M412 378V466H746"/>
+  <text class="label" x="579" y="430">Missing evidence</text>
+  <text class="label" x="579" y="455">or unresolved plan</text>
+  <path class="decision" d="M856 393L963 466 856 539 749 466Z"/>
+  <text x="856" y="459">Prior Wait</text>
+  <text x="856" y="488">valid?</text>
+  <path class="flow" d="M856 393V307"/>
+  <text class="label" x="889" y="357">Yes</text>
+  <path class="flow" d="M963 466H1175"/>
+  <text class="label" x="1066" y="450">No</text>
+
+  <!-- Three alternatives, one physical action. -->
+  <rect x="1178" y="100" width="234" height="104" rx="12" fill="#e5efff" stroke="#447cca" stroke-width="2.5"/>
+  <text x="1295" y="142" class="name" style="fill:#194e99">Go</text>
+  <text x="1295" y="178">First MPC action</text>
+  <rect x="1178" y="226" width="234" height="148" rx="12" fill="#def5ed" stroke="#198369" stroke-width="2.5"/>
+  <text x="1295" y="265" class="name" style="fill:#00624b">Wait</text>
+  <text x="1295" y="300">Depth + Swing</text>
+  <path d="M1198 319H1392" stroke="#755396" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <text x="1295" y="352" class="label" style="fill:#69448b">xG if controlled</text>
+  <rect x="1178" y="414" width="234" height="104" rx="12" fill="#fff0e2" stroke="#d87d39" stroke-width="2.5"/>
+  <text x="1295" y="456" class="name" style="fill:#93400e">Brake</text>
+  <text x="1295" y="492">Decelerate safely</text>
+  <path d="M1412 152H1448V466H1412" fill="none" stroke="#425c70" stroke-width="3" stroke-linejoin="round"/>
+  <path class="flow" d="M1412 300H1482"/>
+  <circle cx="1448" cy="300" r="5" fill="#425c70"/>
+  <rect x="1485" y="206" width="212" height="188" rx="14" fill="#16394f"/>
+  <text class="name white" x="1591" y="249">Frame t + 1</text>
+  <path d="M1507 267H1675" stroke="#7994a6" stroke-width="1.5"/>
+  <text class="white" x="1591" y="302">Position</text>
+  <text class="white" x="1591" y="337">Velocity</text>
+  <text class="white" x="1591" y="372">Δt = 0.1 s</text>
 </svg>
