@@ -1,44 +1,39 @@
-# How Should a Goalkeeper Move During a Counterattack?
+# Optimizing Goalkeeper Movement During Defensive Transitions
 
 SkillCorner × PySport Analytics Cup 2.0 · Football · [Open the notebook](submission.ipynb)
 
 ## Abstract
 
-A through ball splits the defence. Should the goalkeeper come out, or leave the clearance to a defender and adjust their position? We simulate that choice every 0.1 seconds. Across four evaluation matches, the simulated keeper followed the recorded trajectory more closely than a stationary keeper in **19 of 22** primary possessions. Mean position error fell from **3.349 m to 1.297 m**. The simulated keeper never committed to an interception, so these results describe positioning while waiting.
+Across four matches, our simulated goalkeeper followed the recorded path more closely than a stationary baseline in **19 of 22** primary possessions. Mean position error fell from **3.349 m to 1.297 m**. No simulated interceptions occurred.
 
 ## 1. Introduction
 
-Two keepers can stay back yet leave different shooting angles open. When did the covering defender lose their advantage? Did the keeper retreat early enough?
+After a turnover, a through ball can force a goalkeeper to choose between leaving the line and trusting a recovering defender. Even if the keeper stays back, a few steps can change how much of the goal the attacker sees.
 
-Our replay lets a coach pause at the moment defensive cover changes and see why the keeper continues to wait.
+Our aim is to help coaches assess when a keeper can challenge for the ball and where to move while waiting. We optimize each movement under physical constraints and test how closely the resulting path matches recorded play.
+
+We replay the recorded attack and simulate only the keeper. Every 0.1 seconds, the model checks defensive cover and plans the next movement. In [one training example](figures/goalkeeper_simulation.png), cover weakens but the keeper retreats because one possible ball path remains out of reach.
 
 ## 2. Methods
 
-### Data and sample selection
+### Data selection
 
-We used 10 Hz tracking, phases of play and dynamic events from 20 Australian A-League matches in 2024/25. The [split](models/parameters.json) assigns 12 matches to training, four to validation and four to evaluation. We froze the policy before evaluation. An earlier expected-goals benchmark used those four matches, but its scores never guide movement.
+We combined SkillCorner’s 10 Hz tracking, phases of play and dynamic events from 20 Australian A-League matches (2024/25). The [split](models/parameters.json) assigns 12 matches to training, four to validation and four to evaluation. We froze the policy before evaluation. An earlier expected-goals benchmark used the evaluation matches, but its scores never guide movement.
 
-We selected transitions and quick breaks in the defending half. Initialization requires five consecutive direct observations of the ball and keeper, with the keeper in view. Tracking gaps split the replay into separate clips.
+We [selected transitions and quick breaks](src/data.py) in the defending half. Initialization requires five consecutive direct observations of the ball and keeper, with the keeper in view. We split clips at tracking gaps and stop before a shot or at phase end.
 
-### Interception decision
+Of 80 candidate possessions, 42 offered at least one continuous second of tracking. This extended sample includes 22 primary possessions with at least two continuous seconds through the pre-shot or phase cutoff.
 
-For a loose ball, the [decision model](src/decision.py) considers five ground-ball paths under three motion assumptions each. If a defender can clear in all 15 scenarios, the keeper waits. To come out, the keeper must reach every path with a lead over the attacker exceeding 0.3 seconds, rising to 0.4 seconds when the goal is exposed. Partial cover also requires a lead over defenders and confirmation on the next frame.
+### Model architecture
 
-### Goalkeeper positioning and movement
+![Goalkeeper decision loop with Go, Wait and Brake actions and simulated state feedback.](figures/goalkeeper_model.svg)
 
-**Waiting still involves movement.** The keeper moves toward a typical depth for the situation, estimated by median regression on training clips. Sideways movement follows the changing shooting angle. The [controller](src/movement.py) limits acceleration and speed and checks that the keeper can stop safely.
+1. **Observe the play.** After initialization, decisions use current and past tracking plus the simulated keeper’s own motion. Later recorded keeper positions serve only for evaluation.
+2. **Assess the race.** For a loose ball, we vary speed and direction to project five paths. A gradient-boosted model estimates arrival times under three player motion assumptions per path. We check whether a defender has time and space to clear in each scenario.
+3. **Choose an action.** If defenders can clear in all 15 scenarios, the keeper waits. [Go](src/decision.py) requires a feasible interception on every path and a lead over the attacker exceeding 0.3 seconds, rising to 0.4 seconds with the goal exposed. Partial cover also requires beating the defender and confirmation on the next frame. With incomplete evidence, the keeper can continue waiting or brake.
+4. **Move and repeat.** For **Go**, the keeper takes the first planned interception step. For **Wait**, the [controller](src/movement.py) adjusts depth toward a learned median and tracks the shooting angle laterally. It minimizes deviation from the requested acceleration subject to movement and stopping limits. The updated position and velocity inform the next decision.
 
-The attack follows the recording. Each decision uses past and current observations and the simulated keeper’s own position. Subsequent recorded keeper positions serve only for scoring.
-
-![The ball runs wide. Both keepers retreat toward the near post, but the simulated keeper finishes closer to the goal line.](figures/goalkeeper_simulation.png)
-
-*Training match 1874553, phase 406. From 0.1 to 0.2 seconds, defensive cover drops from 15 scenarios to 12. The keeper waits because one path is out of reach. The cross marks the stationary baseline.*
-
-### Evaluation
-
-Average displacement error (ADE) measures the mean distance to the recorded keeper at matching times. The stationary baseline stays at the shared starting point. We weight possessions equally.
-
-Of 80 candidates, 42 possessions had at least one continuous second of usable tracking. These include 22 primary possessions with at least two seconds of coverage up to the shot or phase cutoff. Within each possession we average clip ADE for the primary sample and pool steps for the extended sample. We calculate error reduction as `1 − (simulated ADE / stationary ADE)` before rounding.
+Average displacement error (ADE) measures mean distance from the recorded keeper. The baseline stays at the starting point. We weight possessions equally, averaging clip ADE within each primary possession and pooling steps within each extended possession. Error reduction equals `1 − (simulated ADE / stationary ADE)` before rounding.
 
 ## 3. Results
 

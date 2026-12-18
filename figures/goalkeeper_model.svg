@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="438" viewBox="0 0 1200 438" role="img" aria-labelledby="title description">
+  <title id="title">Goalkeeper movement during one 0.1-second step</title>
+  <desc id="description">The model combines tracking observations with the simulated goalkeeper state, assesses defensive cover and interception times, then chooses to intercept, reposition or brake. The updated keeper state feeds the next decision.</desc>
+  <style>
+    text { font-family: Arial, Helvetica, sans-serif; fill: #173448 }
+    .stage { font-size: 18px; font-weight: bold; letter-spacing: 1.5px; fill: #126a60 }
+    .heading { font-size: 24px; font-weight: bold }
+    .body { font-size: 20px }
+    .flow { fill: none; stroke: #527080; stroke-width: 2.6; stroke-linejoin: round }
+  </style>
+  <rect width="1200" height="438" rx="14" fill="white"/>
+  <g class="stage">
+    <text x="25" y="40">01   OBSERVE</text>
+    <text x="300" y="40">02   ASSESS</text>
+    <text x="643" y="40">03   CHOOSE</text>
+    <text x="951" y="40">04   MOVE</text>
+  </g>
+  <path d="M25 58H1175" stroke="#d4e1e5" stroke-width="2"/>
+  <g fill="#f1f6f8" stroke="#c7d9de" stroke-width="1.5">
+    <rect x="25" y="121" width="232" height="179" rx="12"/>
+    <rect x="300" y="121" width="282" height="179" rx="12"/>
+    <rect x="951" y="121" width="224" height="179" rx="12"/>
+  </g>
+  <g text-anchor="middle">
+    <g class="heading">
+      <text x="141" y="160">Current play</text>
+      <text x="441" y="160">Race to the ball</text>
+      <text x="1063" y="160">Next 0.1 s</text>
+    </g>
+    <g class="body">
+      <text x="141" y="202">Ball and outfield</text>
+      <text x="141" y="230">player tracking</text>
+      <text x="141" y="269">+ keeper state</text>
+      <text x="441" y="202">5 ball paths</text>
+      <text x="441" y="230">× 3 motion scenarios</text>
+      <text x="441" y="269">Cover and arrival times</text>
+      <text x="1063" y="202">Apply one action</text>
+      <text x="1063" y="230">within speed and</text>
+      <text x="1063" y="258">acceleration limits</text>
+    </g>
+  </g>
+  <rect x="643" y="78" width="247" height="80" rx="12" fill="#e6effe"/>
+  <rect x="643" y="171" width="247" height="80" rx="12" fill="#def4ec"/>
+  <rect x="643" y="264" width="247" height="80" rx="12" fill="#fff0df"/>
+  <g text-anchor="middle">
+    <text x="766" y="109" class="heading" style="fill:#194e99">Go</text>
+    <text x="766" y="137" class="body">Intercept the ball</text>
+    <text x="766" y="202" class="heading" style="fill:#006454">Wait</text>
+    <text x="766" y="230" class="body">Adjust depth and angle</text>
+    <text x="766" y="295" class="heading" style="fill:#9b4817">Brake</text>
+    <text x="766" y="323" class="body">Slow down safely</text>
+  </g>
+  <path class="flow" d="M257 211H290 M582 211H633 M613 211V118H633 M613 211V304H633 M890 118H920V304H890 M890 211H941"/>
+  <path fill="#527080" d="M287 204l12 7-12 7z M630 111l12 7-12 7z M630 204l12 7-12 7z M630 297l12 7-12 7z M938 204l12 7-12 7z"/>
+  <path d="M1063 300V379Q1063 393 1049 393H155Q141 393 141 379V311" fill="none" stroke="#12786b" stroke-width="3"/>
+  <path fill="#12786b" d="M134 314l7-13 7 13z"/>
+  <rect x="361" y="371" width="482" height="42" fill="white"/>
+  <text x="602" y="400" text-anchor="middle" class="body" style="fill:#126a60;font-weight:bold">Feed back simulated position and velocity</text>
+</svg>
