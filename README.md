@@ -75,31 +75,3 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 ## 4. Conclusion
 
 Coaches can use the replay to identify when a retreat begins. In the notebook’s second training example, the simulated keeper brakes for 1.3 seconds while the recorded keeper retreats. Pausing where the paths diverge lets coaches examine the keeper’s momentum, the ball’s direction and the nearest defender’s cover.
-
-## 5. Open-source potential
-
-Analysts can reuse [clip selection](src/data.py), [simulation](src/simulation.py) and [evaluation](src/evaluation.py) to compare learned and fixed depth while keeping the same plays and shooting-angle rule.
-
-## 6. Reproducibility
-
-Use Python 3.13.5 and an internet connection. On macOS or Linux, run
-
-```bash
-git clone https://github.com/Terreturn/SkillCorner-competition-Optimizing-Goalkeeper-Movement-During-Defensive-Transitions.git
-cd SkillCorner-competition-Optimizing-Goalkeeper-Movement-During-Defensive-Transitions
-python3.13 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m jupyter lab submission.ipynb
-```
-
-Set the switches in the first code cell, restart the kernel and run all cells in order.
-
-- **Demo.** Leave both switches at `False` for two training examples and the saved results table.
-- **Reproduce the table.** Set `RUN_FULL_EVALUATION = True` to replay four matches and verify [all five rows](src/evaluation.py) against saved results.
-- **Rebuild the GIF.** Run `python -m src.phase_420` from the repository root. The [renderer](src/phase_420.py) writes `outputs/phase_420.gif`.
-- **Optional training.** Set `TRAIN_MODELS = True` to [fit the components](src/training.py) on 16 development matches. Training writes to `outputs/`. Evaluation uses the [included models](models/).
-
-## Data and license
-
-The notebook downloads, verifies and caches [SkillCorner Open Data](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656) locally in `data/`. SkillCorner retains rights to the match files. The [MIT-licensed code](LICENSE.md) uses NumPy, SciPy, scikit-learn, Matplotlib and Jupyter. See [requirements.txt](requirements.txt) for the full dependency list.
