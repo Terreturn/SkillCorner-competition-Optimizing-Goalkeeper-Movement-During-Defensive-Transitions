@@ -26,12 +26,31 @@ Of 80 candidate possessions, 42 offered at least one continuous second of tracki
 
 ### Model architecture
 
-![Goalkeeper decision loop with Go, Wait and Brake actions and simulated state feedback.](figures/goalkeeper_model.svg)
+Every 0.1 seconds, the [two-stage rush-out decision model (RDM)](src/decision.py) assesses the scene and selects an action.
 
-1. **Observe the play.** After initialization, decisions use current and past tracking plus the simulated keeper’s own motion. Later recorded keeper positions serve only for evaluation.
-2. **Assess the race.** For a loose ball, we vary speed and direction to project five paths. A gradient-boosted model estimates arrival times under three player motion assumptions per path. We check whether a defender has time and space to clear in each scenario.
-3. **Choose an action.** If defenders can clear in all 15 scenarios, the keeper waits. [Go](src/decision.py) requires a feasible interception on every path and a lead over the attacker exceeding 0.3 seconds, rising to 0.4 seconds with the goal exposed. Partial cover also requires beating the defender and confirmation on the next frame. With incomplete evidence, the keeper can continue waiting or brake.
-4. **Move and repeat.** For **Go**, the keeper takes the first planned interception step. For **Wait**, the [controller](src/movement.py) adjusts depth toward a learned median and tracks the shooting angle laterally. It minimizes deviation from the requested acceleration subject to movement and stopping limits. The next decision uses the keeper’s simulated position and velocity.
+![One frame from tracking inputs to keeper movement.](figures/goalkeeper_model.svg)
+
+**1. Input**
+
+Inputs include tracking, events and the simulated keeper’s position, velocity, acceleration and prior intent.
+
+**2. Scene assessment**
+
+A rule-based classifier identifies ball control. For a loose ball, the M0 constant-velocity model varies speed and direction to project five paths over 1.5 seconds.
+
+**3. Intervention decision**
+
+TTA-Quantile uses gradient-boosted quantile regression to estimate the first percentile of outfield players’ arrival times. We test three motion scenarios per path. Safe defensive cover in all 15 scenarios leads to Wait. Otherwise, model predictive control (MPC) checks whether the keeper can beat the attacker safely on every path.
+
+**4. Movement optimization**
+
+- **Go.** MPC minimizes the sum of squared accelerations for the earliest feasible interception. The keeper executes the first planned action.
+- **Wait.** Linear quantile regression estimates median depth. The [controller](src/movement.py) tracks that depth and its rate of change. Swing adjusts lateral position using the shooting-angle bisector.
+- **Brake.** If the decision remains unresolved, the keeper retains a valid Wait intent or brakes within physical limits.
+
+**5. Output**
+
+The [simulator](src/simulation.py) integrates acceleration to update position and velocity. Under attacker control, logistic regression estimates expected goals (xG) after action selection.
 
 Average displacement error (ADE) measures mean distance from the recorded keeper. The baseline stays at the starting point. We weight possessions equally, averaging clip ADE within each primary possession and pooling steps within each extended possession. Error reduction equals `1 − (simulated ADE / stationary ADE)` before rounding.
 
