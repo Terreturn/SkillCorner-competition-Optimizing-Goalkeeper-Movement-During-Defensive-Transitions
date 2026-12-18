@@ -4,7 +4,7 @@ SkillCorner × PySport Analytics Cup 2.0 · Football · [Open the notebook](subm
 
 ## Abstract
 
-We simulate how a goalkeeper adjusts position during a counterattack by combining defensive cover, arrival times and movement constraints. Across four matches, the simulated keeper followed the recorded path more closely than a stationary baseline in **19 of 22** primary possessions. Mean position error fell from **3.349 m to 1.297 m**.
+We simulate how a goalkeeper adjusts position during a counterattack by combining defensive cover, arrival times and movement constraints. Across four matches, the simulated keeper followed the recorded path more closely than a stationary baseline in **19 of 22** transitions. Mean position error fell from **3.349 m to 1.297 m**.
 
 ## 1. Introduction
 
@@ -22,7 +22,7 @@ We combined SkillCorner’s 10 Hz tracking, phases of play and dynamic events fr
 
 We [selected transitions and quick breaks](src/data.py) in the defending half. Initialization requires five consecutive direct observations of the ball and keeper, with the keeper in view. We split clips at tracking gaps and stop before a shot or at phase end.
 
-Of 80 candidate possessions, 42 offered at least one continuous second of tracking. This extended sample includes 22 primary possessions with at least two continuous seconds through the pre-shot or phase cutoff.
+Of 80 candidate possessions, 22 had at least two seconds of continuous tracking up to a shot or phase end.
 
 ### Model architecture
 
@@ -52,18 +52,23 @@ TTA-Quantile uses gradient-boosted quantile regression to estimate the first per
 
 The [simulator](src/simulation.py) integrates acceleration to update position and velocity. Under attacker control, logistic regression estimates expected goals (xG) after action selection.
 
-Average displacement error (ADE) measures mean distance from the recorded keeper. The baseline stays at the starting point. We weight possessions equally, averaging clip ADE within each primary possession and pooling steps within each extended possession. Error reduction equals `1 − (simulated ADE / stationary ADE)` before rounding.
+We average position errors within each possession, then across possessions. The stationary baseline stays at the starting point.
 
 ## 3. Results
 
-| Sample | Possessions | Stationary ADE (m) | Simulated ADE (m) | Error reduction |
-| --- | ---: | ---: | ---: | ---: |
-| Primary | 22 | 3.349 | 1.297 | 61.3% |
-| Extended | 42 | 2.508 | 0.986 | 60.7% |
+Across 22 transitions, the simulated keeper travelled **12.3% less** and attempted no interceptions. Two plays with position errors above five metres accounted for most of the distance difference. Across 11 shots, the median position error 0.1 seconds before the shot was **0.90 m**.
 
-The simulation outperformed the stationary baseline on primary ADE in all four matches. Two possessions accounted for all 46 primary steps with errors above five metres. Shorter clips in the extended sample leave less time for errors to accumulate.
+For seven shots, we could estimate xG 0.2 seconds before contact by changing only the keeper’s position. The simulated position lowered xG in four cases. One play drove the overall decrease.
 
-Across all four matches, the keeper repositioned or braked on every step, with **zero interception attempts**.
+| Metric | Recorded GK | Simulated GK |
+|:---|---:|---:|
+| Total distance | 135.44 m | 118.75 m |
+| Mean distance per transition | 6.16 m | 5.40 m |
+| Median pre-shot position error | Reference | 0.90 m |
+| Pre-shot positions within 2 m | Reference | 9/11 |
+| Mean pre-shot xG | 10.51% | 9.89% |
+
+[Watch Phase 420 at half speed (MP4)](figures/phase_420.mp4) · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position.
 
 ## 4. Conclusion
 
@@ -89,7 +94,7 @@ python -m jupyter lab submission.ipynb
 Set the switches in the first code cell, restart the kernel and run all cells in order.
 
 - **Demo.** Both switches default to `False`. Replay two training examples and view saved evaluation results.
-- **Reproduce the table.** Set `RUN_FULL_EVALUATION = True`. The notebook rebuilds both samples from four matches and checks counts exactly and distances within 0.000001 m.
+- **Reproduce the table.** Set `RUN_FULL_EVALUATION = True`. The notebook prints the [table metrics](src/evaluation.py) and checks the trajectory results.
 - **Optional training.** Set `TRAIN_MODELS = True` to [fit the components](src/training.py) on 16 development matches. Training writes to `outputs/`. Evaluation uses the [included models](models/).
 
 ## Data and license

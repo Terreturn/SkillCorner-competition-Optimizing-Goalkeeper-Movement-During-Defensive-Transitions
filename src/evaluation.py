@@ -236,6 +236,27 @@ def evaluate_match(match, models):
     return pairs
 
 
+def print_readme_results(pairs):
+    """Summarize complete transitions using their last positions and last action scores."""
+    complete = [(c, rows) for c, rows in pairs if c["finished"]]
+    shots = [(c, rows) for c, rows in complete if c["shot_evaluated"]]
+    # The last action at T-2 scores the current scene and moves the keeper to T-1.
+    scored = [rows[-1] for _, rows in shots if rows[-1].get("recorded_xg") is not None]
+    if complete:
+        actual, sim = (sum(c[key] for c, _ in complete) for key in ("actual_path_m", "sim_path_m"))
+        n = len(complete)
+        print(f"Distance (recorded vs simulated, {n} transitions) · {actual:.2f} vs {sim:.2f} m total · "
+              f"{actual/n:.2f} vs {sim/n:.2f} m per transition")
+    if shots:
+        gaps = [c["fde_m"] for c, _ in shots]
+        print(f"Pre-shot position · median error {np.median(gaps):.2f} m · "
+              f"{sum(g <= 2 for g in gaps)}/{len(gaps)} within 2 m")
+    if scored:
+        actual, sim = (mean([r[key] for r in scored]) for key in ("recorded_xg", "xg"))
+        lower = sum(r["xg"] < r["recorded_xg"] for r in scored)
+        print(f"Mean pre-shot xG · {actual:.2%} vs {sim:.2%} · lower in {lower}/{len(scored)}")
+
+
 def evaluate_matches(match_ids):
     """Rebuild all eligible windows with the verified release. Return aggregates only."""
     check(match_ids and len(set(match_ids)) == len(match_ids), "Expected distinct match IDs")
@@ -257,6 +278,7 @@ def evaluate_matches(match_ids):
         del match
 
     primary = [(c, rs) for c, rs in pairs if c["primary_2s"]]
+    print_readme_results(primary)
     return dict(matches=matches, candidates=len(candidates), selection=dict(selection),
                 primary=aggregate(primary, primary=True), extended=aggregate(pairs, primary=False))
 
