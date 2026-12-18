@@ -1,8 +1,6 @@
-# Competition datasets and temporary work
 /data/
+/outputs/
 /tmp/
-
-# Local credentials and environments
 .env
 .env.*
 !.env.example
@@ -11,14 +9,10 @@ venv/
 .aws/
 .codex/
 .agents/
-
-# Python and notebook caches
 __pycache__/
 *.py[cod]
 .ipynb_checkpoints/
 .pytest_cache/
-
-# macOS and external-drive metadata
 .DS_Store
 ._*
 .AppleDouble/

@@ -1,55 +1,42 @@
-# Effective Running Distance
+# How should a goalkeeper move during a counterattack?
 
-A football analytics project in preparation for the [SkillCorner and PySport Analytics Cup 2.0](https://skillcorner.com/analytics-cup-2027), with finals in 2027.
+SkillCorner × PySport Analytics Cup 2.0 · Football
 
-## Research direction
+When a through ball beats the defensive line, should the goalkeeper come out or adjust their position in front of goal? [Open the notebook](submission.ipynb) to follow two attacks frame by frame, including a rapid retreat that the simulation gets wrong.
 
-The project will investigate how to distinguish useful player movement from total distance covered using the competition's SkillCorner football data. The definition of effective running, methodology, and evaluation remain to be developed.
+## What the simulation does
 
-## Current status
+Every 0.1 seconds, the keeper checks whether a defender can clear the ball and whether the keeper can beat the attacker to it. The simulation considers five possible ground-ball paths under three motion assumptions. If the keeper cannot reliably win the race, they can still move to cover the shooting angle at a depth learned from recorded play.
 
-**Preparation stage; not ready for competition submission.**
+The attack follows the original recording. Only the simulated keeper changes position. We measure average displacement error (ADE), the mean distance between the simulated and recorded keeper positions. The baseline stays at the starting point.
 
-The competition requirements have been reviewed and documented. This repository currently contains documentation only. No analysis pipeline, experiments, validated results, or pitch video are available yet.
+## Results and limits
 
-## Repository contents
+Across four evaluation matches, 22 possessions had at least two seconds of continuous coverage through the shot or phase cutoff. With each possession weighted equally, mean ADE was **1.297 m** for the simulation and **3.349 m** for the stationary baseline. The simulation was closer in **19 of 22** possessions.
 
-- [Competition requirements](docs/competition_requirements.md): eligibility, authorized data, submission materials, judging criteria, dates, and unresolved details.
-- [Development guidelines](AGENTS.md): project organization and development conventions.
-- [MIT license](LICENSE.md): license for the project's original contributions.
-- [.gitignore](.gitignore): excludes datasets, local secrets, temporary files, and development caches.
+Missing keeper observations limit which attacks we can evaluate. The keeper never chose to intercept in these four matches. The results show how closely the model follows observed movement. They cannot establish whether coming out would prevent goals.
 
-## Data
+## Run the notebook
 
-Use only SkillCorner datasets authorized for this competition or previous Analytics Cups. Do not supplement them with external video, tracking, or event data.
-
-Start with the [official competition dataset page](https://pysport.org/analytics-cup/editions/analytics-cup2/datasets) and [SkillCorner football repository](https://github.com/SkillCorner/opendata). Confirm the allocated matches and access instructions after registration. Store local datasets under `data/`, which is excluded from version control.
-
-SkillCorner provides the data and retains the applicable dataset rights. The project's MIT license does not relicense those datasets.
-
-## Setup and reproducibility
-
-To obtain the current documentation:
+Use Python 3.13.5. From a terminal on macOS or Linux, run
 
 ```bash
 git clone https://github.com/Terreturn/SkillCorner-competition.git
 cd SkillCorner-competition
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jupyter lab submission.ipynb
 ```
 
-No runtime dependencies are required to read this repository. There is currently no analysis command to run and no result to reproduce. Before submission, this section must document the tested environment, dependency installation, authorized data acquisition and placement, and exact commands that reproduce the reported results without proprietary software.
+Choose the switches in the first code cell, restart the kernel and run all cells in order.
 
-## Remaining work before submission
+- **Explore two plays.** Leave both switches off. The notebook loads one training match and displays the saved evaluation summary.
+- **Reproduce the results.** Set `RUN_FULL_EVALUATION = True`. The notebook rebuilds both evaluation samples from the four matches and checks the counts and distances against the published results.
+- **Refit the components.** Set `TRAIN_MODELS = True` to refit arrival time, positioning depth and diagnostic expected goals on the development data. The new bundle goes in `outputs/`. Evaluation always uses the checksum-verified V1.0 files in [models/](models/).
 
-- Define the research question, metric, baseline, and evaluation procedure.
-- Verify authorized data coverage and document preprocessing decisions.
-- Implement and validate the analysis, including a clean-environment reproduction check.
-- Report evidence, limitations, and any reused code or libraries with appropriate attribution and license compliance.
-- Update this README with the completed method and results while keeping it within **1,000 words** and **two figures or tables combined**.
-- Add a publicly accessible YouTube pitch of **at most 60 seconds**, presented and voiced by a team member.
-- Confirm registration, the selected region, team membership, and in-person finalist availability; submit through the official platform before its deadline.
+## Data and license
 
-These requirements are tracked in the [competition reference](docs/competition_requirements.md). Synchronizing this repository does not register the team or submit an entry.
+The notebook downloads the required matches from [SkillCorner Open Data](https://github.com/SkillCorner/opendata/tree/4340d274572876239c154c90bc507a9b3250a656) and verifies the files cached in `data/`. The [match split](models/parameters.json) covers 20 Australian A-League matches from 2024/25, with 12 for training, four for validation and four for evaluation. A separate expected-goals benchmark previously used the evaluation matches. Its scores do not guide keeper movement.
 
-## License
-
-Original project contributions are released under the [MIT License](LICENSE.md). Any reused third-party materials remain subject to their respective licenses and must be attributed.
+The code is available under the [MIT license](LICENSE.md). Match data remain subject to SkillCorner's terms and are excluded from this repository.
