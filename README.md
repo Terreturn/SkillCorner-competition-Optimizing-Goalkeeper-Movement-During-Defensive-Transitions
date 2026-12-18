@@ -4,8 +4,6 @@ SkillCorner × PySport Analytics Cup 2.0 · Football · [Open the notebook](subm
 
 ## Abstract
 
-We simulate how a goalkeeper adjusts position during a counterattack by combining defensive cover, arrival times and movement constraints. Across four matches, the simulated keeper followed the recorded path more closely than a stationary baseline in **19 of 22** transitions. Mean position error fell from **3.349 m to 1.297 m**.
-
 #### Introduction
 
 After a turnover, should the keeper leave the line or trust a recovering defender? Even a few steps can change how much of the goal the attacker sees.
