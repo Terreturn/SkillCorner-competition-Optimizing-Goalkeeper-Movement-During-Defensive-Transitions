@@ -68,7 +68,7 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 | Pre-shot positions within 2 m | Reference | 9/11 |
 | Mean pre-shot xG | 10.51% | 9.89% |
 
-![Phase 420 at half speed. The recorded keeper follows the blue path and the simulated keeper follows the purple path.](figures/phase_420.gif)
+![Full-pitch replay of Phase 420 at half speed. At the right goal, the solid blue line tracks the recorded keeper and the dashed purple line tracks the simulated keeper.](figures/phase_420.gif)
 
 **Phase 420** · The simulated keeper travelled 9.11 m versus 10.78 m and finished 0.17 m from the recorded position. [Watch the full-resolution replay (MP4)](figures/phase_420.mp4)
 
