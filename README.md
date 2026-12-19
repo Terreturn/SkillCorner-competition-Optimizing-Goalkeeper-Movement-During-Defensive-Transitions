@@ -46,4 +46,6 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 
 #### Conclusion
 
-Coaches can use the replay to identify when a retreat begins. In the notebook’s second training example, the simulated keeper brakes for 1.3 seconds while the recorded keeper retreats. Pausing where the paths diverge lets coaches examine the keeper’s momentum, the ball’s direction and the nearest defender’s cover.
+Across the 22 transitions in the test set, the simulated keeper covered 12.3% less ground than the recorded keeper. For the seven shots we could evaluate, mean pre-shot xG fell from 10.51% with the recorded positions to 9.89% with the simulated positions. One play accounted for most of this decrease. These results suggest that goalkeepers could move more efficiently during counterattacks without giving attackers better scoring chances.
+
+The model never recommended rushing out to intercept the ball. It may underestimate the keeper’s ability to reach loose balls, so some of the shorter paths could reflect missed opportunities to intervene. The next step is to test the model on a larger dataset and refine how it chooses between Go and Wait so it can better identify when the keeper should rush out.
