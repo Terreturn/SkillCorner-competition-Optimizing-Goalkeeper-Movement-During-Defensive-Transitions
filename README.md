@@ -14,41 +14,17 @@ The model recommends a physically feasible path for the goalkeeper to follow dur
 
 **Data selection**
 
-We combined SkillCorner’s 10 Hz tracking, phases of play and dynamic events from 20 Australian A-League matches (2024/25). We [split the matches](models/parameters.json) into 12 for training, four for validation and four for evaluation. The fixed movement policy and a separate expected-goals benchmark share the four evaluation matches. Expected goals serve only as a diagnostic.
+We used SkillCorner’s 10 Hz tracking data, phases of play and dynamic events from 20 Australian A-League matches in 2024/25. We split the matches into 12 for training, four for validation and four for testing. The separate xG model used all 16 training and validation matches.
 
-We [selected transitions and quick breaks](src/data.py) in the defending half. Initialization requires five consecutive direct observations of the ball and keeper, with the keeper in view. We split clips at tracking gaps and stop before a shot or at phase end.
-
-Of 80 candidate possessions, 22 had at least two seconds of continuous tracking up to a shot or phase end.
+We selected phases labelled as transitions or quick breaks with the ball in the goalkeeper’s half. Of 80 candidate possessions in the test set, 22 had at least two seconds of uninterrupted ball and goalkeeper tracking up to the frame before a shot or the end of the phase.
 
 **Model architecture**
 
-Every 0.1 seconds, the [two-stage rush-out decision model (RDM)](src/decision.py) assesses the scene and selects an action.
+Every 0.1 seconds, the model checks ball control and defensive cover. For loose balls and ground passes behind the defence, it tests five ball paths over 1.5 seconds with three player movement scenarios per path. Gradient-boosted quantile regression estimates how soon players can reach the ball. The keeper waits if an attacker has control or defenders can clear the ball in all 15 scenarios. Otherwise, the model evaluates an interception.
 
-[View the model diagram for a single frame](figures/goalkeeper_model.svg)
+**Go.** Model predictive control (MPC) uses the keeper’s position and velocity to find the earliest feasible interception on each path. The keeper must beat the fastest attacker in every scenario by more than 0.3 seconds, or 0.4 seconds if the goal is exposed. MPC minimises the sum of squared accelerations within physical limits and applies only the first acceleration before replanning.
 
-*1. Input*
-
-Inputs include tracking, events and the simulated keeper’s position, velocity, acceleration and prior intent.
-
-*2. Scene assessment*
-
-A rule-based classifier identifies ball control. For a loose ball, the M0 constant-velocity model varies speed and direction to project five paths over 1.5 seconds.
-
-*3. Intervention decision*
-
-TTA-Quantile uses gradient-boosted quantile regression to estimate the first percentile of outfield players’ arrival times. We test three motion scenarios per path. Safe defensive cover in all 15 scenarios leads to Wait. Otherwise, model predictive control (MPC) checks whether the keeper can beat the attacker safely on every path.
-
-*4. Movement optimization*
-
-- **Go.** MPC minimizes the sum of squared accelerations for the earliest feasible interception. The keeper executes the first planned action.
-- **Wait.** Linear quantile regression estimates median depth. The [controller](src/movement.py) tracks that depth and its rate of change. Swing adjusts lateral position using the shooting-angle bisector.
-- **Brake.** If the decision remains unresolved, the keeper retains a valid Wait intent or brakes within physical limits.
-
-*5. Output*
-
-The [simulator](src/simulation.py) integrates acceleration to update position and velocity. Under attacker control, logistic regression estimates expected goals (xG) after action selection.
-
-We average position errors within each possession, then across possessions. The stationary baseline stays at the starting point.
+**Wait.** Linear quantile regression estimates the keeper’s median distance from the goal line using the ball’s position, velocity towards goal and control status. The keeper tracks this depth and moves laterally to bisect the shooting angle. Both Go and Wait produce an acceleration that updates the keeper’s position and velocity, building the recommended trajectory frame by frame.
 
 #### Results
 
