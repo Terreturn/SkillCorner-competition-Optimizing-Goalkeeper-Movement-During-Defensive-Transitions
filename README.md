@@ -28,7 +28,7 @@ Every 0.1 seconds, the model checks ball control and defensive cover. For loose 
 
 #### Results
 
-Across 22 transitions, the simulated keeper travelled **12.3% less** and attempted no interceptions. Two plays with position errors above five metres accounted for most of the distance difference. Across 11 shots, the median position error 0.1 seconds before the shot was **0.90 m**.
+Across the 22 transitions in the test set, the simulated keeper travelled **12.3% less** and attempted no interceptions. Two plays with position errors above five metres accounted for most of the distance difference. Across 11 shots, the median position error 0.1 seconds before the shot was **0.90 m**.
 
 For seven shots, we could estimate xG 0.2 seconds before contact by changing only the keeper’s position. The simulated position lowered xG in four cases. One play drove the overall decrease.
 
