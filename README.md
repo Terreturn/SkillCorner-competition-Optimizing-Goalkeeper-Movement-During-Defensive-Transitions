@@ -14,7 +14,7 @@ The model recommends a physically feasible path for the goalkeeper to follow dur
 
 **Data selection**
 
-We used SkillCorner’s 10 Hz tracking data, phases of play and dynamic events from 20 Australian A-League matches in 2024/25. We split the matches into 12 for training, four for validation and four for testing. The separate xG model used all 16 training and validation matches.
+We used SkillCorner’s 10 Hz tracking data, phases of play and dynamic events from 20 Australian A-League matches in 2024/25. We split the matches into 12 for training, four for validation and four for testing. We fitted a separate expected goals (xG) model on the 16 training and validation matches.
 
 We selected phases labelled as transitions or quick breaks with the ball in the goalkeeper’s half. Of 80 candidate possessions in the test set, 22 had at least two seconds of uninterrupted ball and goalkeeper tracking up to the frame before a shot or the end of the phase.
 
@@ -28,9 +28,9 @@ Every 0.1 seconds, the model checks ball control and defensive cover. For loose 
 
 #### Results
 
-Across the 22 transitions in the test set, the simulated keeper travelled **12.3% less** and attempted no interceptions. Two plays with position errors above five metres accounted for most of the distance difference. Across 11 shots, the median position error 0.1 seconds before the shot was **0.90 m**.
+Across the 22 transitions in the test set, the simulated keeper travelled **12.3% less** and attempted no interceptions. The simulated path was shorter in 14 transitions. Two plays with position errors above five metres accounted for 68.9% of the total distance reduction. Across 11 shots, the median position error 0.1 seconds before the shot was **0.90 m**.
 
-For seven shots, we could estimate xG 0.2 seconds before contact by changing only the keeper’s position. The simulated position lowered xG in four cases. One play drove the overall decrease.
+For seven shots, we could estimate xG 0.2 seconds before contact by changing only the keeper’s position. The simulated position lowered xG in four cases. Phase 486 drove the overall decrease.
 
 | Metric | Recorded GK | Simulated GK |
 |:---|---:|---:|
@@ -46,6 +46,19 @@ For seven shots, we could estimate xG 0.2 seconds before contact by changing onl
 
 #### Conclusion
 
-Across the 22 transitions in the test set, the simulated keeper covered 12.3% less ground than the recorded keeper. For the seven shots we could evaluate, mean pre-shot xG fell from 10.51% with the recorded positions to 9.89% with the simulated positions. One play accounted for most of this decrease. These results suggest that goalkeepers could move more efficiently during counterattacks without giving attackers better scoring chances.
+The simulated keeper covered less ground overall, and mean pre-shot xG fell from 10.51% to 9.89% across seven shots. Excluding Phase 486, the remaining six shots averaged 6.83% with the recorded positions and 6.85% with the simulated positions. The model can help coaches identify shorter routes, but the test set provides little evidence of a consistent reduction in shot threat.
 
 The model never recommended rushing out to intercept the ball. It may underestimate the keeper’s ability to reach loose balls, so some of the shorter paths could reflect missed opportunities to intervene. The next step is to test the model on a larger dataset and refine how it chooses between Go and Wait so it can better identify when the keeper should rush out.
+
+#### Reproducibility
+
+Use Python 3.13.5 and an internet connection. From the repository root, create a clean environment and launch JupyterLab.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jupyter lab submission.ipynb
+```
+
+In the first code cell, set `RUN_FULL_EVALUATION = True` and leave `TRAIN_MODELS = False`. Restart the kernel and run all cells. The notebook downloads and verifies the SkillCorner data, then uses the included models to reproduce and check the results table. The default demo displays saved test results.
