@@ -6,11 +6,9 @@ SkillCorner × PySport Analytics Cup 2.0 · Football · [Open the notebook](subm
 
 #### Introduction
 
-After a turnover, should the keeper leave the line or trust a recovering defender? Even a few steps can change how much of the goal the attacker sees.
+We built a model to simulate how a goalkeeper moves during defensive transitions. Using SkillCorner tracking and event data, we replayed each attack with the ball and outfield players following their recorded paths. Every 0.1 seconds, the model assessed defensive cover and, when the ball was loose, estimated who could reach it first. It then chose whether to rush out, adjust position or brake, accounting for the keeper’s speed and direction. We evaluated the model across 22 transitions from four matches.
 
-Our replay helps coaches assess when the keeper can challenge for the ball and where to move while waiting.
-
-The attack follows the recording. Every 0.1 seconds, the simulated keeper checks defensive cover and plans the next movement. In [one training example](figures/goalkeeper_simulation.png), the keeper retreats as cover weakens because one ball path remains out of reach.
+The model recommends a physically feasible path for the goalkeeper to follow during a counterattack. When reviewing a single match, coaches can use the suggested path to show the keeper when and where to move in a specific situation. By comparing the keeper’s actual and recommended paths across many matches, coaches can identify recurring issues with positioning or timing and design training drills to address them.
 
 #### Methods
 
